@@ -492,10 +492,28 @@ def render_404():
     open(os.path.join(OUT, "404.html"), "w", encoding="utf-8").write(doc)
 
 
+def render_unlisted(page):
+    """A page reached only by a link we hand out (e.g. Cardcom's after-payment page): not in the menu, sitemap or search."""
+    render(page)
+    path = os.path.join(OUT, page[0], "index.html")
+    doc = open(path, encoding="utf-8").read()
+    doc = doc.replace('<link rel="canonical" href="' + SITE + '/' + page[0] + '">', '<meta name="robots" content="noindex">')
+    open(path, "w", encoding="utf-8").write(doc)
+
+
+UNLISTED = [
+    # Cardcom "first tokens for the trial" page (lecture partnership) redirects here after a successful payment.
+    ("welcome/", "welcome", "ברוכים הבאים ל-Zero Work AI", "ברוכים הבאים!", "תקופת הניסיון שלכם ב-Zero Work AI התחילה.",
+     None, "ברוכים הבאים", None),
+]
+
+
 def main():
     render_404()          # first, because it borrows the root index.html slot…
     for page in PAGES:    # …which the real home page then overwrites
         render(page)
+    for page in UNLISTED:
+        render_unlisted(page)
     urls = "\n".join(f"  <url><loc>{SITE}/{p}</loc><lastmod>{TODAY}</lastmod></url>" for p, *_ in PAGES)
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
         f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n')
