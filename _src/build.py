@@ -498,6 +498,17 @@ def render_unlisted(page):
     path = os.path.join(OUT, page[0], "index.html")
     doc = open(path, encoding="utf-8").read()
     doc = doc.replace('<link rel="canonical" href="' + SITE + '/' + page[0] + '">', '<meta name="robots" content="noindex">')
+    # One action only (Raphael 9.12.2026): no header, menu, breadcrumbs, footer or side buttons — just the text and the WhatsApp button.
+    doc = re.sub(r'<a class="skip".*?</a>\n', '', doc, flags=re.S)
+    doc = re.sub(r'<div class="a11y">.*?\n  </div>\n</div>\n', '', doc, flags=re.S)
+    doc = re.sub(r'<header class="site-header">.*?</header>\n', '', doc, flags=re.S)
+    doc = re.sub(r'<nav class="crumbs".*?</nav>', '', doc, flags=re.S)
+    doc = re.sub(r'<footer class="site-footer">.*?</footer>\n', '', doc, flags=re.S)
+    doc = doc.replace('</head>', '<style>.page-head{text-align:center;padding-top:clamp(48px,10vh,110px)}'
+                      '.page-head h1{margin-inline:auto}.prose{margin-inline:auto;max-width:40rem}'
+                      '.panel .btn{display:flex;justify-content:center;width:100%;margin-top:8px}</style>\n</head>', 1)
+    for bad in ('site-header', 'site-footer', 'crumbs', 'a11y-btn', 'class="skip"'):
+        assert bad not in doc, bad
     open(path, "w", encoding="utf-8").write(doc)
 
 
